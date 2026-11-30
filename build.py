@@ -428,7 +428,7 @@ def render_head(title, description, path, jsonld_objs, og_type="website", image=
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{esc(canonical)}">
-<meta name="theme-color" content="#1c1f23">
+<meta name="theme-color" content="#12332B">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="format-detection" content="telephone=no">
 <meta name="geo.region" content="AE-SH">
@@ -573,7 +573,7 @@ def nav(active=""):
   <div class="nav">
     <div class="container nav__inner">
       <a class="brand" href="/" aria-label="{esc(SITE['name'])} home">
-        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="576" height="186"></picture>
+        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="1040" height="225"></picture>
       </a>
       <nav class="nav__links" aria-label="Primary navigation">
         <a class="nav__link{act('home')}" href="/">Home</a>
@@ -632,7 +632,7 @@ def nav(active=""):
     <div class="mobile__scrim" data-menu-close></div>
     <div class="mobile__panel">
       <div class="mobile__head">
-        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="576" height="186"></picture>
+        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="1040" height="225"></picture>
         <button type="button" class="mobile__close" data-menu-close aria-label="Close menu">{icon('close','ic')}</button>
       </div>
       <div class="mobile__status"><span class="status" data-hours-status><span class="status__dot" aria-hidden="true"></span><span class="status__text"><b class="status__label">Opening hours</b> <span class="status__detail">Saturday to Thursday</span></span></span></div>
@@ -695,7 +695,7 @@ def footer():
   <div class="container footer__grid">
     <div class="footer__col footer__brand">
       <a class="brand brand--footer" href="/">
-        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="576" height="186"></picture>
+        <picture class="brand__pic"><source srcset="/assets/images/site/logo-light.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-light.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="600" height="412" loading="lazy" decoding="async"></picture>
       </a>
       <p class="footer__blurb">Genuine &amp; OEM spare parts for premium European and American vehicles — supplied across the UAE from our shop in Sharjah.</p>
       <div class="footer__contact">
@@ -2504,7 +2504,7 @@ def main():
         f.write(SEARCH_JSON)
     with open(os.path.join(DIST, "site.webmanifest"), "w", encoding="utf-8") as f:
         f.write(json.dumps({"name": SITE["name"], "short_name": "Al Jawareh", "start_url": "/", "display": "browser",
-                            "background_color": "#ffffff", "theme_color": "#2a2f35",
+                            "background_color": "#F5F3ED", "theme_color": "#12332B",
                             "icons": [{"src": "/assets/images/site/icon-192.png", "sizes": "192x192", "type": "image/png"},
                                       {"src": "/assets/images/site/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=2))
     build_htaccess()
