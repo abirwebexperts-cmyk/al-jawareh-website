@@ -99,3 +99,15 @@ That's it — the live site updates.
 - **No manufacturer logos are shipped.** Brand names are text. Each brand page has a logo slot where you can drop an official logo file if you're licensed to use it.
 - **The `.htaccess`** (generated into `dist/`) handles HTTPS + www redirect, gzip, caching, security headers and the 404 page. To change it, edit the `build_htaccess()` function in `build.py`, not the file in `dist/`.
 - **HTML is never cached** by the rules, so content changes go live the moment you deploy; CSS/JS/images are cached hard for speed.
+
+## Design assets and the build check
+
+The server only needs `build.py`, `data.py` and `theme.py`. `theme.py` embeds the CSS, JS, fonts, photos and logos.
+
+- `python3 tools/theme_tool.py unpack` writes those assets to `assets/` so they can be edited.
+- `python3 tools/theme_tool.py pack` writes them back into `theme.py`. Run it after any edit, then run `python3 build.py`.
+- `sh tools/minify_js.sh` (optional, needs terser) produces the minified script the build ships.
+
+Every build checks its own output: required files, one H1 per page, titles, descriptions, canonicals,
+structured data, and every internal link, image and asset. If anything is wrong, `build.py` exits with
+an error, so the deploy command stops before copying and the live site keeps the last good version.

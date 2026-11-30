@@ -471,6 +471,7 @@ FAQS = [
 POSTS = [
     {
         "slug": "find-the-right-part-using-vin-chassis-number",
+        "seo_title": "Find the Right Car Part With Your VIN or Chassis Number",
         "title": "How to Find the Right Car Part Using Your VIN or Chassis Number",
         "excerpt": ("Your VIN is the single most useful thing you can send us. Here's what it is, where "
                     "to find it, and why it stops you buying the wrong part."),
@@ -593,6 +594,7 @@ POSTS = [
     },
     {
         "slug": "mercedes-benz-service-parts-when-to-replace",
+        "seo_title": "Mercedes-Benz Service Parts: When to Replace What",
         "title": "Mercedes-Benz Service Parts: When to Replace Filters, Brakes & Fluids",
         "excerpt": ("A simple maintenance rhythm keeps a Mercedes reliable in UAE heat. Here's what to "
                     "replace and roughly when."),
@@ -714,3 +716,135 @@ GOOGLE_ADS = {
 # Order only; every brand page and URL is unchanged.
 _BRAND_ORDER = ["range-rover", "land-rover", "mercedes-benz", "audi", "bmw", "porsche", "volkswagen", "gmc", "jaguar"]
 BRANDS.sort(key=lambda b: _BRAND_ORDER.index(b["slug"]) if b["slug"] in _BRAND_ORDER else len(_BRAND_ORDER))
+
+
+# ---------------------------------------------------------------------------
+# FITMENT NOTES: what owners of each make most often need in each category.
+# Well-known wear and failure patterns only. No prices, stock claims or part numbers.
+# Shown on the brand x category pages so each of the 81 pages carries its own content.
+# ---------------------------------------------------------------------------
+FITMENT = {
+    "range-rover": {
+        "engine-parts": "On the 5.0 V8 the requests are mostly timing chains, tensioners and guides, plus water pumps and the plastic coolant crossover pipes. The 3.0 supercharged V6 shares many of those parts, and the diesels mainly need EGR valves, oil coolers and inlet manifolds.",
+        "suspension-air-struts": "Front and rear air struts, the EAS compressor and valve blocks are the parts we are asked for most, across the L322, L405 and Range Rover Sport. Height sensors, front lower control arms and anti-roll bar links come up at almost every suspension refresh.",
+        "brakes": "Pads, discs and wear sensors for the Vogue, Sport, Velar and Evoque, including the larger Brembo set-ups on supercharged models. Electronic parking brake actuators and ABS wheel speed sensors are also frequent requests.",
+        "filters-service-parts": "Oil, air, cabin and fuel filters, spark plugs and complete service kits matched to the engine: 5.0 V8, 3.0 V6 petrol and diesel, 4.4 TDV8 and the 2.0 Ingenium. Tell us the year and engine, or send the VIN, and we match the kit.",
+        "electrical-sensors": "Suspension height sensors, parking sensors, ABS and tyre pressure sensors lead the list, followed by alternators and AGM batteries. On newer models with stop-start, the second (auxiliary) battery is a common replacement.",
+        "body-panels-lights": "Bumpers, grilles, fender vents, door mirrors, headlamps and tail lamps for the Vogue, Sport, Velar and Evoque. Send a photo of the damage with your VIN so we match the right trim level and lamp type.",
+        "transmission-drivetrain": "ZF six-speed and eight-speed service parts are the usual request: oil pans with the built-in filter, mechatronic seals and the correct fluid. Transfer case, front and rear differential and propshaft parts come up regularly too.",
+        "cooling-ac": "Water pumps, thermostat housings, expansion tanks and the plastic coolant pipes on the 5.0 V8 and 3.0 V6 are the most requested. For the AC we supply compressors, condensers and blower motors, which work hard in UAE summers.",
+        "steering": "Steering racks, tie rod ends and power steering pumps for the hydraulic systems on the L322 and first-generation Sport, and electric racks for the L405 onwards. Steering column parts and power steering hoses come up as well.",
+    },
+    "land-rover": {
+        "engine-parts": "On Discovery 3 and 4 diesels the usual requests are EGR valves, oil coolers, inlet manifolds and timing belt kits. LR4 and Discovery petrol engines mostly need timing chain kits, water pumps and coolant pipes, and we also cover Defender and Freelander 2 engines.",
+        "suspension-air-struts": "Discovery 3 and 4 air struts, the air compressor and front lower control arms are the big three. Height sensors, anti-roll bar links and bushes, and struts and springs for Freelander 2 and Discovery Sport are regular requests too.",
+        "brakes": "Pads, discs and wear sensors for Discovery, Defender, Discovery Sport and Freelander 2. The electronic parking brake module on Discovery 3 and 4 is a well-known failure, and we are often asked for it along with ABS sensors.",
+        "filters-service-parts": "Service kits for the 2.7 and 3.0 diesels, the 5.0 V8, 3.0 V6 and the 2.0 Ingenium engines: oil, air, cabin and fuel filters. For diesels we also supply glow plugs, and for petrol engines spark plugs.",
+        "electrical-sensors": "Height sensors, ABS sensors, alternators and batteries are the most common, followed by in-tank fuel pumps and glow plugs on the diesels. Door lock actuators and parking sensors are also regular requests.",
+        "body-panels-lights": "Bumpers, grilles, headlamps, tail lamps, door mirrors and wheel arch trims for Discovery 3, 4 and 5, Discovery Sport, Defender and Freelander 2. Facelift models use different lamps, so send the VIN or a photo.",
+        "transmission-drivetrain": "ZF six-speed and eight-speed service kits for Discovery, and nine-speed parts for Discovery Sport. On Freelander 2 the rear differential and Haldex coupling are the usual requests, along with transfer case and propshaft parts for Discovery.",
+        "cooling-ac": "Radiators, water pumps, plastic thermostat housings and expansion tanks for Discovery 3 and 4, plus coolant pipes for the 5.0 V8 and 3.0 V6. AC compressors, condensers and blower motors are steady requests through the summer.",
+        "steering": "Steering racks, tie rod ends, power steering pumps and the lower steering column shaft for Discovery 3 and 4. Electric steering racks for Discovery Sport, Discovery 5 and the new Defender are matched by VIN.",
+    },
+    "mercedes-benz": {
+        "engine-parts": "Engine mounts, camshaft adjuster magnets, valve cover gaskets and ignition coils are everyday requests. We are also asked for intake manifolds on the M272 and M273 V6 and V8, and timing chain kits for the four-cylinder M271.",
+        "suspension-air-struts": "AIRMATIC struts, air springs and compressors for the S-Class, E-Class, ML, GL and GLE are the most requested. For steel-sprung cars such as the C-Class it is mostly control arms, thrust arm bushes, ball joints and drop links.",
+        "brakes": "Pads, discs and wear sensors for every class, including the larger brakes on AMG Line cars. Send the VIN, because disc sizes change with engine and trim, even within the same model year.",
+        "filters-service-parts": "Fleece oil filters, twin air filters for the V6 and V8, activated-carbon cabin filters and spark plugs. We also supply gearbox service kits for the 7G-Tronic and 9G-Tronic: filter, pan gasket and the correct fluid.",
+        "electrical-sensors": "Crankshaft and camshaft position sensors, air mass meters and wheel speed sensors are the most common requests. The small auxiliary battery is another, usually after an auxiliary battery warning on the dash.",
+        "body-panels-lights": "Bumpers, grilles, LED headlamps, tail lamps and mirrors for the C, E and S-Class, GLC, GLE and G-Class. Give us the VIN so the part matches Avantgarde, AMG Line or standard trim.",
+        "transmission-drivetrain": "Conductor plates, valve body parts and service kits for the 7G-Tronic, plus the electrical plug sleeve that commonly leaks on the older five-speed. Transfer case parts for 4MATIC, propshaft flex discs and centre bearings are regular requests.",
+        "cooling-ac": "Radiators, thermostats, water pumps and expansion tanks across the range, with thermostats on the M271 and M272 engines a frequent request. AC compressors, condensers and blower regulators are in steady demand through the summer.",
+        "steering": "Steering racks, tie rod ends and power steering pumps for the hydraulic systems on older E-Class and ML models, and electric racks for newer C-Class and E-Class cars. Steering couplings and power steering hoses are matched by VIN.",
+    },
+    "audi": {
+        "engine-parts": "On the 2.0 TFSI the usual requests are timing chain kits and tensioners, PCV valves and ignition coils. For the 3.0 TFSI V6 it is mostly thermostats, water pumps and PCV valves, along with valve cover gaskets.",
+        "suspension-air-struts": "The multi-link front end on the A4, A5, A6 and Q5 wears control arms, so complete upper and lower arm kits are our most requested Audi suspension part. Air springs and compressors for the Q7, A8 and allroad follow close behind.",
+        "brakes": "Pads, discs and wear sensors for A, Q and S models. Rear calipers with the electric parking brake motor are a common request on the A4, A6 and Q5, and we match the disc size to your VIN.",
+        "filters-service-parts": "Oil, air, cabin and fuel filters and spark plugs for TFSI and TDI engines. We also supply S tronic service kits with the correct fluid for the six and seven-speed gearboxes.",
+        "electrical-sensors": "Ignition coils, air mass meters, oxygen sensors and wheel speed sensors are the everyday requests. For cars with start-stop we supply the correct AGM or EFB battery, which needs coding to the car after fitting.",
+        "body-panels-lights": "Bumpers, singleframe grilles, LED and matrix headlamps, tail lamps and mirrors for the A3 to A8 and Q3 to Q8. S line and standard bumpers differ, so send the VIN or a clear photo.",
+        "transmission-drivetrain": "Mechatronic units and clutch packs for the S tronic gearboxes on the A3, A4, A5 and Q5 are the most common requests. We also supply service kits for the eight-speed Tiptronic on the Q7 and A8, CV joints and driveshafts.",
+        "cooling-ac": "The plastic water pump and thermostat housing on the 2.0 TFSI is the most replaced Audi cooling part we see. Radiators, expansion tanks, auxiliary coolant pumps, AC compressors and condensers are also regular requests.",
+        "steering": "Electric steering racks for the A4, A5 and Q5, and hydraulic racks and pumps for older A6 and Q7 models. Tie rod ends and track rods are quick to match once we have your VIN.",
+    },
+    "bmw": {
+        "engine-parts": "Valve cover gaskets, oil filter housing gaskets and VANOS solenoids on the six-cylinder N52, N54 and N55 are the classic requests. For the four-cylinder N20 it is timing chain kits and guides, and for the turbo engines ignition coils and injectors.",
+        "suspension-air-struts": "Front thrust arms and control arms with their bushes are the most requested, across the 3, 5 and 7 Series and the X models. Rear air springs for the X5, 5 Series GT and 7 Series, and electronic dampers, are common too.",
+        "brakes": "Pads, discs and the separate front and rear wear sensors for every series, including M Sport brakes. Send the VIN so we match the disc size, and ask us about parking brake actuators for the X5 and 5 Series.",
+        "filters-service-parts": "Oil filter kits with seals, air filters, activated-carbon cabin filters and spark plugs for petrol and diesel engines. We also supply the ZF gearbox oil pan, which has the filter built in, with the correct fluid.",
+        "electrical-sensors": "Ignition coils, crankshaft and camshaft sensors, wheel speed sensors and battery sensors are everyday requests. AGM batteries must be registered to the car when replaced, so tell us the original size and rating or send the VIN.",
+        "body-panels-lights": "Bumpers, kidney grilles, xenon and LED headlamps, tail lamps and mirrors for the 3, 5 and 7 Series and the X1 to X7. M Sport and standard bumpers are different parts, so a VIN or photo avoids a wrong order.",
+        "transmission-drivetrain": "ZF six-speed and eight-speed service parts: oil pans, mechatronic sealing sleeves and fluid. On xDrive models the transfer case actuator motor is a frequent request, along with propshaft flex discs and centre bearings.",
+        "cooling-ac": "The electric water pump and thermostat on N52, N54 and N55 engines are our most requested BMW cooling parts, usually bought together. Expansion tanks, radiators, plastic hose connectors, AC compressors and blower resistors follow.",
+        "steering": "Hydraulic steering racks, pumps, hoses and reservoirs for E-series cars, and electric power steering racks for the F-series onwards. Tie rod ends and track rods are matched by VIN.",
+    },
+    "porsche": {
+        "engine-parts": "Ignition coils are the most common request, followed by water pumps and the coolant pipes on Cayenne V8 engines. For the Macan V6 we are asked for timing cover gaskets and seals, and for the 911 and Boxster the air-oil separator.",
+        "suspension-air-struts": "Air struts and the compressor for the Cayenne and Panamera are the main requests, with PASM dampers close behind. Front upper control arms and drop links on the Cayenne are regular wear items.",
+        "brakes": "Pads, discs and wear sensors for the Cayenne, Macan, Panamera, 911 and Boxster. Porsche fits several caliper and disc sizes to the same model, so we match by VIN rather than by model name.",
+        "filters-service-parts": "Oil filters, paired air filters, pollen filters and spark plugs for each engine. We also supply PDK service parts: the filter, the pan and the correct fluid.",
+        "electrical-sensors": "Ignition coils, air mass meters, oxygen sensors and wheel speed sensors are the usual requests. We also supply AGM batteries, alternators and tyre pressure sensors matched to the model year.",
+        "body-panels-lights": "Bumpers, headlamps, LED tail lamps, wheel arch trims and mirrors for the Cayenne, Macan and Panamera. Lamp types changed at each facelift, so the VIN is the quickest way to the right part.",
+        "transmission-drivetrain": "The transfer case on the Cayenne and Macan is the most requested Porsche drivetrain part. We also supply the Cayenne propshaft centre bearing, Tiptronic valve body and service parts, and PDK service kits.",
+        "cooling-ac": "Water pumps, thermostats and the Cayenne V8 coolant pipes lead the list. On the 911 and Boxster the front radiators and AC condensers sit low in the bumper and are often replaced together.",
+        "steering": "Hydraulic racks, pumps and hoses for older Cayenne models, and electric racks for the Macan, later Cayenne and 911. Tie rod ends are matched by VIN.",
+    },
+    "volkswagen": {
+        "engine-parts": "Timing chain kits and tensioners for the TSI engines are the most common request, followed by PCV valves, ignition coils and water pump housings. For the 3.6 VR6 in the Touareg, Passat and Teramont we supply chain kits, thermostats and gaskets.",
+        "suspension-air-struts": "Front control arms and bushes, strut top mounts, drop links and shock absorbers for the Golf, Jetta, Passat and Tiguan. For the Touareg we supply air struts and the compressor.",
+        "brakes": "Pads, discs and wear sensors for the Golf, Jetta, Passat, Tiguan and Touareg. Rear calipers with the electric parking brake motor are a regular request on the Passat, CC and Tiguan.",
+        "filters-service-parts": "Oil, air, cabin and fuel filters and spark plugs for TSI, MPI and TDI engines. DSG service kits and Haldex oil for 4MOTION models are supplied with the correct fluid.",
+        "electrical-sensors": "Ignition coils, air mass meters, oxygen sensors and ABS sensors are everyday requests. We also supply start-stop batteries, alternators, window regulators and door lock units.",
+        "body-panels-lights": "Bumpers, grilles, headlamps, tail lamps, fog lamps and mirrors for the Golf, Jetta, Passat, Tiguan, Touareg and Teramont. GTI, R-Line and standard bumpers are different, so send a photo or the VIN.",
+        "transmission-drivetrain": "Mechatronic units and clutch packs for the seven-speed DSG are the most requested Volkswagen gearbox parts. We also supply six-speed DSG service kits, dual-mass flywheels, driveshafts and Haldex coupling parts for 4MOTION.",
+        "cooling-ac": "The water pump and thermostat housing on TSI engines is the part we are asked for most. Radiators, cooling fans, expansion tanks, AC compressors and condensers are supplied for the whole range.",
+        "steering": "Electric steering racks for the Golf, Jetta, Passat and Tiguan, and racks and power steering pumps for the Touareg. Tie rod ends and track rods are matched by VIN.",
+    },
+    "gmc": {
+        "engine-parts": "For the 5.3 and 6.2 V8 in the Yukon and Sierra the usual requests are lifters, oil pressure sensors, water pumps, ignition coils and spark plugs. For the 3.6 V6 in the Acadia it is mostly timing chain kits and gaskets.",
+        "suspension-air-struts": "Rear air shocks and the levelling compressor on the Yukon, and Magnetic Ride shocks on Denali models, are the most requested. Front control arms, ball joints, stabiliser links and wheel hub bearings are regular wear items on the Yukon and Sierra.",
+        "brakes": "Pads, rotors and calipers for the Yukon, Sierra, Acadia and Terrain. Brake vacuum pumps on 2015 and later trucks and the ABS sensors in the wheel hubs are also common requests.",
+        "filters-service-parts": "Oil, air and cabin filters, transmission filters and iridium spark plugs for the V8 and V6 engines. Tell us the year and engine and we match the service kit.",
+        "electrical-sensors": "Alternators, starters, batteries, ignition coils and oxygen sensors are the everyday requests. Fuel pump modules, door lock actuators and the air-conditioning blend door actuators are also common on the Yukon and Sierra.",
+        "body-panels-lights": "Bumpers, grilles, headlamps, LED tail lamps and mirrors for the Yukon, Yukon XL, Sierra and Acadia. Denali, SLE and SLT trims use different grilles and bumpers, so send a photo or the VIN.",
+        "transmission-drivetrain": "Service kits, torque converters and valve body parts for the six, eight and ten-speed automatics. Transfer case motors, front and rear differential parts, propshaft joints and CV axles are also supplied.",
+        "cooling-ac": "AC condensers on 2015 and later Yukon and Sierra models are the most requested, along with the rear AC lines on the Yukon. Water pumps, radiators, thermostats and fan assemblies cover the rest.",
+        "steering": "Steering gears and racks, power steering pumps, tie rods and the intermediate steering shaft for the Yukon and Sierra. Later models use electric power steering racks, which we match by VIN.",
+    },
+    "jaguar": {
+        "engine-parts": "The 5.0 V8 and 3.0 supercharged V6 share their main wear items with Range Rover: timing chains and tensioners, water pumps and the plastic coolant pipes. We also supply ignition coils and gaskets for XF, XJ, F-Pace and F-Type engines.",
+        "suspension-air-struts": "Air springs and the compressor for the XJ are the most requested. For the XF, XK and F-Pace it is front control arms and bushes, drop links and adaptive dampers.",
+        "brakes": "Pads, discs and wear sensors for the XE, XF, XJ, F-Pace and F-Type, including the larger brakes on R and S models. Electronic parking brake modules and actuators are a regular request on the XF and XJ.",
+        "filters-service-parts": "Oil, air and cabin filters and spark plugs for the 5.0 V8, 3.0 V6 and 2.0 Ingenium engines, with fuel filters for the diesels. Send the VIN and we match the service kit.",
+        "electrical-sensors": "AGM batteries, alternators, parking sensors and ABS sensors are the most common. On stop-start cars the smaller second battery is often replaced at the same time as the main one.",
+        "body-panels-lights": "Bumpers, mesh grilles, xenon and LED headlamps, tail lamps and mirrors for the XE, XF, XJ, F-Pace and F-Type. Facelift lamps differ from early cars, so the VIN or a photo helps.",
+        "transmission-drivetrain": "ZF six-speed and eight-speed service parts: oil pans with the built-in filter, mechatronic seals and fluid. Rear differential seals and bearings and propshaft parts are also requested for the XF and XJ.",
+        "cooling-ac": "Water pumps on the 5.0 V8 and 3.0 V6 are the most replaced Jaguar cooling part, usually with the plastic coolant pipes and thermostat. Radiators, expansion tanks, AC compressors and condensers are also supplied.",
+        "steering": "Hydraulic steering racks, pumps and hoses for the earlier XF, XJ and XK, and electric racks for the XE, F-Pace and later XF. Tie rod ends are matched by VIN.",
+    },
+}
+
+# Signs a part in each category needs attention. Shown on the category pages.
+SYMPTOMS = {
+    "engine-parts": ["A rattle from the front of the engine on a cold start", "Oil spots under the car or a burning-oil smell", "Rough idle, a misfire or a flashing engine light", "Coolant level dropping with no visible leak"],
+    "suspension-air-struts": ["One corner sitting low after the car is parked overnight", "A suspension fault message, or the compressor running for a long time", "Knocking over speed bumps", "Uneven tyre wear, or the car pulling to one side"],
+    "brakes": ["Squealing or grinding when you brake", "Vibration through the steering wheel or pedal under braking", "A brake wear warning on the dash", "A soft pedal or a longer stopping distance"],
+    "filters-service-parts": ["A service due message or reminder", "Weak airflow or a musty smell from the AC", "Higher fuel consumption or sluggish response", "Rough running or hard starting"],
+    "electrical-sensors": ["Slow cranking or a battery warning", "ABS, traction or tyre pressure warning lights", "Parking sensors that beep constantly or not at all", "An engine light with a stored sensor fault code"],
+    "body-panels-lights": ["Cracked or faded lamp lenses, or moisture inside the lamp", "Bumper or panel damage after a minor accident", "A bulb-out or adaptive headlight warning", "Broken mirror glass, covers or indicators"],
+    "transmission-drivetrain": ["Harsh, delayed or slipping gear changes", "Judder when pulling away", "A whine or vibration that changes with speed", "A gearbox or four-wheel-drive warning, or fluid under the car"],
+    "cooling-ac": ["The temperature gauge climbing, or a coolant warning", "A sweet smell or dried residue around the hoses", "AC blowing warm, especially at idle", "The cooling fan running at full speed all the time"],
+    "steering": ["Heavy steering or a power steering warning", "A whine when you turn the wheel", "Fluid leaking near the front wheels", "Play, knocking, or the wheel not returning to centre"],
+}
+
+# Which guides to show on which brand / category pages (first match wins, then the two general guides).
+GUIDES_FOR = {
+    "range-rover": ["range-rover-air-suspension-problems-guide"],
+    "land-rover": ["range-rover-air-suspension-problems-guide"],
+    "mercedes-benz": ["mercedes-benz-service-parts-when-to-replace"],
+    "bmw": ["bmw-common-parts-to-replace-after-100000-km"],
+    "suspension-air-struts": ["range-rover-air-suspension-problems-guide"],
+    "filters-service-parts": ["mercedes-benz-service-parts-when-to-replace", "bmw-common-parts-to-replace-after-100000-km"],
+    "_default": ["find-the-right-part-using-vin-chassis-number", "genuine-vs-oem-vs-aftermarket-parts", "how-to-order-car-parts-on-whatsapp-uae"],
+}

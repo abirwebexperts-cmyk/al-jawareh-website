@@ -28,9 +28,14 @@ try:
     from data import GOOGLE_ADS
 except ImportError:
     GOOGLE_ADS = {}
+try:
+    from data import FITMENT, SYMPTOMS, GUIDES_FOR
+except ImportError:
+    FITMENT, SYMPTOMS, GUIDES_FOR = {}, {}, {}
 ADS_ID = (GOOGLE_ADS.get("tag_id") or "").strip()
 import theme
 import hashlib
+import sys
 
 
 def _asset_version():
@@ -45,6 +50,7 @@ def _asset_version():
 
 
 ASSET_VER = _asset_version()
+FONT_VER = hashlib.sha1("".join(sorted(getattr(theme, "FONTS_B64", {}).values())).encode("ascii")).hexdigest()[:8]
 
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist")
 ASSETS_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -211,8 +217,10 @@ def brand_logo(b, size="sm"):
     slug, name = b["slug"], b["name"]
     path = f"/assets/images/brands/{slug}-logo.png"
     if path in AVAILABLE_IMAGES:
+        dims = getattr(theme, "BRAND_LOGO_DIMS", {}).get(slug)
+        wh = f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
         return (f'<span class="blogo blogo--{size} is-loaded" title="{esc(name)}">'
-                f'<img src="{path}?v={ASSET_VER}" alt="{esc(name)} logo" loading="lazy" decoding="async"></span>')
+                f'<img src="{path}?v={ASSET_VER}" alt="{esc(name)} logo"{wh} loading="lazy" decoding="async"></span>')
     return (f'<span class="blogo blogo--{size} is-fallback" title="{esc(name)}">'
             f'<span class="blogo__text">{esc(name)}</span></span>')
 
@@ -386,7 +394,7 @@ ADS_VER = hashlib.md5(ADS_JS.encode("utf-8")).hexdigest()[:10] if ADS_JS else ""
 def ads_head():
     if not ADS_JS:
         return ""
-    return (f'<script src="/assets/js/site-init.js?v={ADS_VER}"></script>\n'
+    return (f'<script src="/assets/js/site-init.js?v={ADS_VER}" defer></script>\n'
             f'<script async src="https://www.googletagmanager.com/gtag/js?id={esc(ADS_ID)}"></script>\n')
 
 
@@ -452,7 +460,7 @@ def render_head(title, description, path, jsonld_objs, og_type="website", image=
 <link rel="icon" href="/assets/images/site/icon-192.png?v={ASSET_VER}" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/images/site/apple-touch-icon.png?v={ASSET_VER}">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/archivo-var.woff2?v={FONT_VER}" as="font" type="font/woff2" crossorigin>
 {preload}<link rel="stylesheet" href="/assets/css/style.css?v={ASSET_VER}">
 {jsonld_tags(jsonld_objs)}{ads_head()}</head>
 <body>
@@ -548,7 +556,7 @@ def nav(active=""):
       <div class="hours">
         <button type="button" class="status" data-hours-status data-hours-toggle aria-expanded="false" aria-controls="hours-pop">
           <span class="status__dot" aria-hidden="true"></span>
-          <span class="status__text" aria-live="polite"><b class="status__label">Opening hours</b> <span class="status__detail">Saturday to Thursday</span></span>
+          <span class="status__text" aria-live="polite"><b class="status__label">Open</b> <span class="status__detail">Sat to Thu</span></span>
           {icon('chevron','ic ic--xs')}
         </button>
         <div class="hours__pop" id="hours-pop" data-hours-pop hidden>
@@ -573,7 +581,7 @@ def nav(active=""):
   <div class="nav">
     <div class="container nav__inner">
       <a class="brand" href="/" aria-label="{esc(SITE['name'])} home">
-        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="1040" height="225"></picture>
+        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full-520.webp?v={ASSET_VER} 520w, /assets/images/site/logo-full.webp?v={ASSET_VER} 1040w" sizes="(min-width: 1201px) 260px, 204px" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="1040" height="225"></picture>
       </a>
       <nav class="nav__links" aria-label="Primary navigation">
         <a class="nav__link{act('home')}" href="/">Home</a>
@@ -632,10 +640,10 @@ def nav(active=""):
     <div class="mobile__scrim" data-menu-close></div>
     <div class="mobile__panel">
       <div class="mobile__head">
-        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full.webp?v={ASSET_VER}" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="1040" height="225"></picture>
+        <picture class="brand__pic"><source srcset="/assets/images/site/logo-full-520.webp?v={ASSET_VER} 520w, /assets/images/site/logo-full.webp?v={ASSET_VER} 1040w" sizes="(min-width: 1201px) 260px, 204px" type="image/webp"><img class="brand__logo" src="/assets/images/site/logo-full.png?v={ASSET_VER}" alt="{esc(SITE['name'])}" width="1040" height="225"></picture>
         <button type="button" class="mobile__close" data-menu-close aria-label="Close menu">{icon('close','ic')}</button>
       </div>
-      <div class="mobile__status"><span class="status" data-hours-status><span class="status__dot" aria-hidden="true"></span><span class="status__text"><b class="status__label">Opening hours</b> <span class="status__detail">Saturday to Thursday</span></span></span></div>
+      <div class="mobile__status"><span class="status" data-hours-status><span class="status__dot" aria-hidden="true"></span><span class="status__text"><b class="status__label">Open</b> <span class="status__detail">Sat to Thu</span></span></span></div>
       <div class="mobile__body">
         <a class="mobile__link" href="/">Home</a>
         <details class="mobile__acc"><summary>Brands {icon('chevron','ic ic--xs')}</summary><div class="mobile__sub">{m_brands}<a href="/brands/">All brands</a></div></details>
@@ -715,7 +723,7 @@ def footer():
     </div>
     <div class="footer__col">
       <h2 class="footer__h">Areas we serve</h2>
-      <ul class="footer__list">{loc_cols}</ul>
+      <ul class="footer__list">{loc_cols}<li><a href="/locations/">All areas</a></li></ul>
       <h2 class="footer__h footer__h--mt">Company</h2>
       <ul class="footer__list">
         <li><a href="/about/">About us</a></li>
@@ -953,13 +961,24 @@ POPULAR_COMBOS = [
 
 
 def popular_links():
-    tags = "".join(
-        f'<a class="poptag" href="/brands/{bs}/{cs}/">'
-        f'{esc(BRAND_BY_SLUG[bs]["name"])} {esc(CAT_BY_SLUG[cs]["name"].lower())} '
-        f'<b>Sharjah</b></a>'
-        for bs, cs in POPULAR_COMBOS
-    )
-    return f'<div class="poptags">{tags}</div>'
+    groups = []
+    for bs, cs in POPULAR_COMBOS:
+        for g in groups:
+            if g[0] == bs:
+                g[1].append(cs)
+                break
+        else:
+            groups.append([bs, [cs]])
+    order = [bb["slug"] for bb in BRANDS]
+    groups.sort(key=lambda g: order.index(g[0]) if g[0] in order else 99)
+    cols = []
+    for bs, cats in groups:
+        bn = BRAND_BY_SLUG[bs]["name"]
+        links = "".join(
+            f'<li><a href="/brands/{bs}/{cs}/">{esc(bn)} {esc(low(CAT_BY_SLUG[cs]["name"]))}</a></li>' for cs in cats)
+        cols.append(f'<div class="popdir__col"><h3 class="popdir__h"><a href="/brands/{bs}/">{esc(bn)}</a></h3>'
+                    f'<ul class="popdir__list">{links}</ul></div>')
+    return f'<div class="popdir">{"".join(cols)}</div>'
 
 
 def coverage_block():
@@ -969,12 +988,35 @@ def coverage_block():
         {section_header('UAE-wide', 'Delivering parts across the Emirates')}
         <p>We're based in Industrial Area 12, Sharjah, and deliver genuine &amp; OEM parts right across the UAE. Nearby emirates are often same or next day.</p>
         <div class="areachips">{chips}</div>
+        <p class="coverage__more"><a class="xlink" href="/locations/">All delivery areas</a></p>
       </div>
       <div class="coverage__map">
         <iframe title="Al Jawareh Auto Spare Parts location" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
           src="https://maps.google.com/maps?q={quote(SITE['maps_query'])}&output=embed"></iframe>
       </div>
     </div>"""
+
+
+def guides_for(keys, limit=3):
+    """Posts mapped to the given brand/category slugs, topped up with the general guides."""
+    seen, out = set(), []
+    for k in list(keys) + ["_default"]:
+        for slug in GUIDES_FOR.get(k, []):
+            if slug not in seen and slug in POST_BY_SLUG:
+                seen.add(slug)
+                out.append(POST_BY_SLUG[slug])
+    return out[:limit]
+
+
+def related_guides(keys, heading="Guides worth reading", limit=3, compact=False):
+    posts = guides_for(keys, limit)
+    if not posts:
+        return ""
+    if compact:
+        links = "".join(f'<li><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in posts)
+        return f'<div class="relguides relguides--compact"><h3 class="crosslink__h">{esc(heading)}</h3><ul class="relguides__list">{links}</ul></div>'
+    cards = "".join(blog_card(p) for p in posts)
+    return f'<div class="relguides"><h3 class="crosslink__h">{esc(heading)}</h3><div class="glist">{cards}</div></div>'
 
 
 def blog_card(p):
@@ -1013,7 +1055,7 @@ def vin_form():
           spellcheck="false" placeholder="SALGA2AE9LA123456" aria-describedby="hero-vin-help" data-vin-input>
         <span class="vinplate__count" data-vin-count aria-live="polite">0/17</span>
       </div>
-      <p class="vinform__help" id="hero-vin-help" data-vin-help>17 characters. Find it on your Mulkiya (vehicle registration card) or at the bottom corner of the windscreen.</p>
+      <p class="vinform__help" id="hero-vin-help" data-vin-help>17 characters, printed on your Mulkiya and at the bottom of the windscreen.</p>
       <label class="vinform__label" for="hero-part">Part you need</label>
       <input id="hero-part" class="vinform__part" name="part" required placeholder="For example: front air strut, brake pads">
       <button type="submit" class="btn btn--wa btn--block btn--lg">{icon('whatsapp','ic ic--sm')}<span>Send on WhatsApp</span></button>
@@ -1049,7 +1091,7 @@ def specialist_block():
 
 def _status_chip():
     return ('<span class="status" data-hours-status><span class="status__dot" aria-hidden="true"></span>'
-            '<span class="status__text"><b class="status__label">Opening hours</b> <span class="status__detail">Saturday to Thursday</span></span></span>')
+            '<span class="status__text"><b class="status__label">Open</b> <span class="status__detail">Sat to Thu</span></span></span>')
 
 
 def _pic(webp_srcset, fallback, alt, w, h, sizes="100vw", cls="", lazy=True, prio=False):
@@ -1064,24 +1106,28 @@ def build_home():
     maps_main = "https://www.google.com/maps/search/?api=1&query=" + quote(SITE["maps_query"])
 
     hero = f"""<section class="xhero">
-      <picture class="xhero__bg">
-        <source media="(max-width: 760px)" srcset="/assets/images/site/pano-mobile.webp?v={V}" type="image/webp">
-        <source srcset="{pano_set}" sizes="100vw" type="image/webp">
-        <img src="/assets/images/site/pano.jpg?v={V}" alt="" width="1600" height="685" fetchpriority="high" decoding="async">
-      </picture>
-      <div class="xhero__shade" aria-hidden="true"></div>
-      <div class="container xhero__grid">
+      <div class="xhero__panel">
         <div class="xhero__copy">
           <p class="xhero__tag"><span class="xhero__where">{icon('location','ic ic--sm')} Industrial Area 12 and Al Sajaa, Sharjah</span></p>
           <h1 class="xhero__title"><span class="hero__t1">Range&nbsp;Rover, Land&nbsp;Rover and German car parts,</span> <span class="hero__t2">in stock in Sharjah</span></h1>
-          <p class="xhero__lead">Range Rover and Land Rover specialists with two shops in Sharjah. We also supply Mercedes-Benz, Audi, BMW, Porsche, Volkswagen and GMC parts. Send your VIN and the part you need, and we match the exact part number.</p>
-          <div class="xhero__actions">
-            {btn_enquiry('Request a part', cls='btn btn--wa btn--lg')}
-            <a class="btn btn--quiet btn--lg" href="{tel_link()}">{icon('phone','ic ic--sm')}<span>Call {esc(SITE['phone_display'])}</span></a>
-          </div>
+          <p class="xhero__lead">Specialists in Range Rover and Land Rover, with Mercedes-Benz, Audi, BMW, Porsche, Volkswagen and GMC parts too.</p>
+          <div class="xhero__card">{vin_form()}</div>
+          <p class="xhero__call">Prefer to talk? Call <a href="{tel_link()}">{esc(SITE['phone_display'])}</a></p>
         </div>
-        <div class="xhero__card">{vin_form()}</div>
       </div>
+      <picture class="xhero__bg">
+        <source media="(max-width: 760px)" srcset="/assets/images/site/pano-mobile.webp?v={V}" type="image/webp">
+        <source srcset="{pano_set}" sizes="(min-width: 1101px) 54vw, 100vw" type="image/webp">
+        <img src="/assets/images/site/pano.jpg?v={V}" alt="Parts shelves and the Range Rover and Land Rover counter inside the Al Jawareh shop in Sharjah" width="1600" height="685" fetchpriority="high" decoding="async">
+      </picture>
+    </section>
+    <section class="xfacts" aria-label="Why customers choose Al Jawareh">
+      <ul class="container xfacts__list">
+        <li>{icon('shield','ic ic--sm')}<span><b>Range Rover and Land Rover specialists</b>Mercedes-Benz, Audi, BMW, Porsche, Volkswagen and GMC too</span></li>
+        <li>{icon('check','ic ic--sm')}<span><b>Genuine and OEM parts</b>Every quote tells you which is which</span></li>
+        <li>{icon('vin','ic ic--sm')}<span><b>Matched to your VIN</b>The exact part number for your car</span></li>
+        <li>{icon('truck','ic ic--sm')}<span><b>Two shops, UAE-wide delivery</b>Industrial Area 12 and Al Sajaa, Sharjah</span></li>
+      </ul>
     </section>"""
 
     def _feat(bb):
@@ -1111,7 +1157,7 @@ def build_home():
     branch_card = ""
     if br:
         branch_card = f"""<article class="xshop">
-          <a class="xshop__media" href="/{br['slug']}/">{_pic(f"/assets/images/site/branch1-800.webp?v={V} 800w, /assets/images/site/branch1-1360.webp?v={V} 1360w", f"/assets/images/site/branch1.jpg?v={V}", "Shopfront of Al Jawareh New Auto Spare Parts Branch 1 in Al Sajaa", 1360, 765, "(max-width: 900px) 100vw, 50vw")}<span class="xshop__badge">Branch 1</span></a>
+          <a class="xshop__media" href="/{br['slug']}/">{_pic(f"/assets/images/site/branch1-680.webp?v={V} 680w, /assets/images/site/branch1-800.webp?v={V} 800w, /assets/images/site/branch1-1360.webp?v={V} 1360w", f"/assets/images/site/branch1.jpg?v={V}", "Shopfront of Al Jawareh New Auto Spare Parts Branch 1 in Al Sajaa", 1360, 765, "(max-width: 900px) 100vw, 50vw")}<span class="xshop__badge">Branch 1</span></a>
           <div class="xshop__body">
             <h3 class="xshop__t">Al Jawareh New Auto Spare Parts</h3>
             <p class="xshop__addr">{icon('location','ic ic--sm')} Al Sajaa, near Tasheel Roundabout and Al Safi Medical Center</p>
@@ -1194,7 +1240,7 @@ def build_home():
 
     popular = f"""<section class="section xpopular">
       <div class="container">
-        <div class="xhead"><div><h2 class="xhead__t">Popular requests</h2></div></div>
+        <div class="xhead"><div><h2 class="xhead__t">Most requested parts by make</h2></div></div>
         {popular_links()}
       </div>
     </section>"""
@@ -1230,9 +1276,9 @@ def build_home():
            "alternateName": "Al Jawareh", "url": SITE["base_url"] + "/", "inLanguage": "en-AE"},
           faq_schema(FAQS[:6])]
     preload = (
-        f'<link rel="preload" as="image" type="image/webp" href="/assets/images/site/pano-mobile.webp?v={V}" media="(max-width: 760px)">\n'
+        f'<link rel="preload" as="image" type="image/webp" href="/assets/images/site/pano-mobile.webp?v={V}" media="(max-width: 760px)" fetchpriority="high">\n'
         f'<link rel="preload" as="image" type="image/webp" href="/assets/images/site/pano-1600.webp?v={V}" '
-        f'imagesrcset="{pano_set}" imagesizes="100vw" media="(min-width: 761px)">\n'
+        f'imagesrcset="{pano_set}" imagesizes="(min-width: 1101px) 54vw, 100vw" media="(min-width: 761px)" fetchpriority="high">\n'
     )
     render_page(title, desc, "/", body, ld, active="home", og_type="website",
                 priority="1.0", changefreq="weekly", preload=preload)
@@ -1384,6 +1430,7 @@ def build_brand(b):
       <div class="container">
         {section_header('By category', f'Browse {esc(b["name"])} parts by category')}
         {categories_grid(brand=b)}
+        {related_guides([b['slug']], heading=f'{b["name"]} guides worth reading')}
       </div>
     </section>
     <section class="section"><div class="container container--narrow">{faq_block(faqs, eyebrow='FAQ', title=f'Questions about {esc(b["name"])} parts')}</div></section>
@@ -1400,6 +1447,23 @@ def build_brand(b):
 # ---------------------------------------------------------------------------
 # PAGE: CATEGORY
 # ---------------------------------------------------------------------------
+def symptoms_block(c):
+    signs = SYMPTOMS.get(c["slug"])
+    if not signs:
+        return ""
+    lis = "".join(f'<li>{esc(s)}</li>' for s in signs)
+    return f"""<section class="section section--alt">
+      <div class="container signs">
+        <div class="signs__head">
+          <h2 class="sec-head__title">{esc(c['name'])}: signs something needs replacing</h2>
+          <p class="signs__lead">These are the symptoms customers describe to us most. If one sounds familiar, send your VIN and tell us what you are seeing.</p>
+          {btn_enquiry('Describe the fault', cls='btn btn--line')}
+        </div>
+        <ul class="signs__list">{lis}</ul>
+      </div>
+    </section>"""
+
+
 def build_category(c):
     crumbs = [('Home', '/'), ('Parts', '/parts/'), (c["name"], None)]
     faqs = category_faqs(c)
@@ -1429,13 +1493,15 @@ def build_category(c):
         </aside>
       </div>
     </section>
-    <section class="section section--alt">
+    {symptoms_block(c)}
+    <section class="section">
       <div class="container">
         {section_header('By brand', f'{esc(c["name"])} for the marques we stock')}
         {brand_grid_for_category(c)}
+        {related_guides([c['slug']])}
       </div>
     </section>
-    <section class="section"><div class="container container--narrow">{faq_block(faqs, eyebrow='FAQ', title=f'Questions about {esc(low(c["name"]))}')}</div></section>
+    <section class="section section--alt"><div class="container container--narrow">{faq_block(faqs, eyebrow='FAQ', title=f'Questions about {esc(low(c["name"]))}')}</div></section>
     {cta_banner(f'Need {low(c["name"])} for your car?', 'Send us your vehicle and the part on WhatsApp. Genuine or OEM, matched to your VIN.')}"""
     ld = [breadcrumb_schema([('Home', '/'), ('Parts', '/parts/'), (c['name'], f'/parts/{c["slug"]}/')]),
           store_schema(), faq_schema(faqs)]
@@ -1472,19 +1538,15 @@ def bc_intro(b, c):
     ]
     idx = (len(b["slug"]) + len(c["slug"])) % len(variants)
     p1 = variants[idx]
-    it = c["items"]
-    p2 = (f"That covers {esc(it[0].lower())}, {esc(it[1].lower())} and {esc(it[2].lower())}, and more — "
-          f"all matched to your {esc(b['name'])}'s specification. If it isn't on the shelf, we source it "
-          f"through our supplier network with a realistic timeline before you commit.")
-    return f'<p class="brandhead__lead">{p1}</p><p class="lead-2">{p2}</p>'
+    return f'<p class="brandhead__lead">{p1}</p>'
 
 
 def bc_faqs(b, c):
     n, cn = b["name"], low(c["name"])
     return [
-        (f"Do you have genuine {n} {cn} in stock?",
-         f"We stock the fast-moving {n} {cn} and can source the rest quickly — genuine or premium OEM. "
-         f"Send your VIN and we'll confirm availability and price."),
+        (f"Which {n} models do you supply {cn} for?",
+         f"{', '.join(b['models'][:-1])} and {b['models'][-1]}. We stock the fast-moving {cn} and source the rest, "
+         f"genuine or premium OEM. Send your VIN and we'll confirm availability and price."),
         (f"Can you match {n} {cn} to my exact car?",
          f"Yes. {n} part numbers change between models and years, so we use your VIN or chassis number to "
          f"match the correct {cn} the first time."),
@@ -1492,6 +1554,14 @@ def bc_faqs(b, c):
          f"Yes. We're in Sharjah and deliver {n} {cn} to Dubai, Ajman, Abu Dhabi and the rest of the UAE, "
          f"often same or next day."),
     ]
+
+
+def fitment_note(b, c):
+    note = FITMENT.get(b["slug"], {}).get(c["slug"])
+    if not note:
+        return ""
+    return (f'<div class="fitnote"><h2 class="fitnote__t">What {esc(b["name"])} owners ask us for most</h2>'
+            f'<p class="fitnote__p">{esc(note)}</p></div>')
 
 
 def build_brand_category(b, c):
@@ -1515,6 +1585,7 @@ def build_brand_category(b, c):
     <section class="section">
       <div class="container split">
         <div class="split__main">
+          {fitment_note(b, c)}
           {section_header('What we supply', f'{esc(b["name"])} {esc(low(c["name"]))} we stock &amp; source')}
           {items_list(c['items'])}
           <p class="note">{icon('shield','ic ic--sm')} Genuine and OEM options side by side — we'll tell you the difference and let you choose.</p>
@@ -1540,6 +1611,7 @@ def build_brand_category(b, c):
           <h3 class="crosslink__h">{esc(c['name'])} for other brands</h3>
           {related_brands_chips(c, current=b['slug'])}
         </div>
+        {related_guides([b['slug'], c['slug']], heading='Guides worth reading', compact=True)}
       </div>
     </section>
     <section class="section"><div class="container container--narrow">{faq_block(faqs, eyebrow='FAQ', title=f'Questions about {esc(b["name"])} {esc(low(c["name"]))}')}</div></section>
@@ -1818,7 +1890,7 @@ def build_contact():
     <section class="section">
       <div class="container">
         <div class="branchcard">
-          <a class="branchcard__media" href="/branch-1/"><picture><source srcset="/assets/images/site/branch1-800.webp?v={ASSET_VER}" type="image/webp"><img src="/assets/images/site/branch1.jpg?v={ASSET_VER}" alt="Al Jawareh New Auto Spare Parts Branch 1 shopfront" width="1360" height="765" loading="lazy" decoding="async"></picture></a>
+          <a class="branchcard__media" href="/branch-1/"><picture><source srcset="/assets/images/site/branch1-680.webp?v={ASSET_VER}" type="image/webp"><img src="/assets/images/site/branch1.jpg?v={ASSET_VER}" alt="Al Jawareh New Auto Spare Parts Branch 1 shopfront" width="1360" height="765" loading="lazy" decoding="async"></picture></a>
           <div class="branchcard__txt">
             <a class="branchcard__t" href="/branch-1/">Also visit Branch 1 in Al Sajaa</a>
             <p class="branchcard__p">Near Tasheel Roundabout and Al Safi Medical Center, opposite the mosque.</p>
@@ -1920,7 +1992,7 @@ def build_post(p):
     </section>"""
     ld = [breadcrumb_schema([('Home', '/'), ('Blog', '/blog/'), (p['title'], f'/blog/{p["slug"]}/')]),
           article_schema(p)]
-    title = f'{p["title"]} | Al Jawareh Auto Spare Parts'
+    title = f'{p.get("seo_title") or p["title"]} | Al Jawareh Auto Spare Parts'
     render_page(title, p["excerpt"], f'/blog/{p["slug"]}/', body, ld, active="blog", og_type="article",
                 image=f'/assets/images/blog/{p["slug"]}.jpg', priority="0.6", changefreq="yearly",
                 lastmod=p["date"])
@@ -1943,7 +2015,7 @@ def build_branch():
     cats = [CAT_BY_SLUG[s] for s in br["categories"]]
     about = "".join('<p class="prose">' + esc(p) + "</p>" for p in br["about"])
     status = ('<span class="status" data-hours-status><span class="status__dot" aria-hidden="true"></span>'
-              '<span class="status__text"><b class="status__label">Opening hours</b> <span class="status__detail">Saturday to Thursday</span></span></span>')
+              '<span class="status__text"><b class="status__label">Open</b> <span class="status__detail">Sat to Thu</span></span></span>')
     hours_list = ('<ul class="hours__list">'
                   '<li data-days="sat-thu"><span>Saturday to Thursday</span><span>8 AM to 1 PM<br>4 PM to 9 PM</span></li>'
                   '<li data-days="fri"><span>Friday</span><span>Closed</span></li></ul>')
@@ -1974,7 +2046,7 @@ def build_branch():
         </div>
         <figure class="bhero__photo">
           <picture>
-            <source srcset="/assets/images/site/branch1-800.webp?v={ASSET_VER} 800w, /assets/images/site/branch1-1360.webp?v={ASSET_VER} 1360w" sizes="(max-width: 1024px) 100vw, 600px" type="image/webp">
+            <source srcset="/assets/images/site/branch1-680.webp?v={ASSET_VER} 680w, /assets/images/site/branch1-800.webp?v={ASSET_VER} 800w, /assets/images/site/branch1-1360.webp?v={ASSET_VER} 1360w" sizes="(max-width: 1024px) 100vw, 600px" type="image/webp">
             <img src="/assets/images/site/branch1.jpg?v={ASSET_VER}" alt="Shopfront of Al Jawareh New Auto Spare Parts Branch 1 in Al Sajaa, Sharjah" width="1360" height="765" fetchpriority="high" decoding="async">
           </picture>
           <figcaption>Branch 1 shopfront, near Tasheel Roundabout in {esc(br['area'])}</figcaption>
@@ -1987,7 +2059,7 @@ def build_branch():
           <p class="bfact__k">{icon('location','ic ic--sm')} Find us</p>
           <p class="bfact__v">{esc(br['area'])}, {esc(br['city'])}</p>
           <p class="bfact__s">Near Tasheel Roundabout and Al Safi Medical Center, opposite the mosque</p>
-          <button type="button" class="bfact__copy" data-copy="{esc(br['plus_code'])}" aria-label="Copy plus code {esc(br['plus_code'])}">Plus code <b>{esc(br['plus_code'])}</b> <span data-copy-label>Copy</span></button>
+          <button type="button" class="bfact__copy" data-copy="{esc(br['plus_code'])}">Plus code <b>{esc(br['plus_code'])}</b> <span data-copy-label>Copy</span></button>
         </div>
         <div class="bfact">
           <p class="bfact__k">{icon('phone','ic ic--sm')} Call or WhatsApp</p>
@@ -2089,11 +2161,11 @@ def build_branch():
         "contactPoint": [{"@type": "ContactPoint", "telephone": br["landline_intl"], "contactType": "customer service", "areaServed": "AE"}],
     }
     ld = [breadcrumb_schema([('Home', '/'), (br['menu'], path)]), store, faq_schema(faqs)]
-    title = "Al Jawareh Branch 1, Al Sajaa: Range Rover & Land Rover Parts"
+    title = "Al Jawareh Branch 1, Al Sajaa: Range Rover, Land Rover Parts"
     desc = (f"Al Jawareh New Auto Spare Parts Branch 1 in Al Sajaa, Sharjah, near Tasheel Roundabout. "
             f"Range Rover, Land Rover, Jaguar, BMW & Mercedes parts. Call {br['phone_display']}.")
     preload = (f'<link rel="preload" as="image" type="image/webp" href="/assets/images/site/branch1-1360.webp?v={ASSET_VER}" '
-               f'imagesrcset="/assets/images/site/branch1-800.webp?v={ASSET_VER} 800w, /assets/images/site/branch1-1360.webp?v={ASSET_VER} 1360w" imagesizes="(max-width: 1024px) 100vw, 600px">\n')
+               f'imagesrcset="/assets/images/site/branch1-680.webp?v={ASSET_VER} 680w, /assets/images/site/branch1-800.webp?v={ASSET_VER} 800w, /assets/images/site/branch1-1360.webp?v={ASSET_VER} 1360w" imagesizes="(max-width: 1024px) 100vw, 600px" fetchpriority="high">\n')
     render_page(title, desc, path, body, ld, active="branch", image="/assets/images/site/branch1-og.jpg",
                 priority="0.9", changefreq="monthly", preload=preload)
 
@@ -2140,9 +2212,9 @@ def copy_assets():
               os.path.join(img_dir, "blog")]:
         os.makedirs(d, exist_ok=True)
     with open(os.path.join(css_dir, "style.css"), "w", encoding="utf-8") as f:
-        f.write(theme.STYLE_CSS)
+        f.write(theme.STYLE_CSS.replace(".woff2)", ".woff2?v=" + FONT_VER + ")"))
     with open(os.path.join(js_dir, "main.js"), "w", encoding="utf-8") as f:
-        f.write(theme.MAIN_JS)
+        f.write(getattr(theme, "MAIN_JS_MIN", "") or theme.MAIN_JS)
     with open(os.path.join(site_dir, "favicon.svg"), "w", encoding="utf-8") as f:
         f.write(theme.FAVICON_SVG)
     for name, b64 in theme.SITE_IMAGES_B64.items():
@@ -2220,14 +2292,27 @@ def build_llms():
         f.write("\n".join(lines))
 
 
+SITEMAP_IMAGES = {
+    "/": ["/assets/images/site/pano.jpg", "/assets/images/site/branch1.jpg"],
+    "/contact/": ["/assets/images/site/pano.jpg"],
+    "/about/": ["/assets/images/site/pano.jpg"],
+    "/branch-1/": ["/assets/images/site/branch1.jpg"],
+}
+
+
 def build_sitemap():
+    def images(loc):
+        path = loc[len(SITE["base_url"]):] or "/"
+        return "".join(f"<image:image><image:loc>{esc(abs_url(i))}</image:loc></image:image>"
+                       for i in SITEMAP_IMAGES.get(path, []))
     urls = "".join(
         f"  <url><loc>{esc(p['loc'])}</loc><lastmod>{p['lastmod']}</lastmod>"
-        f"<changefreq>{p['changefreq']}</changefreq><priority>{p['priority']}</priority></url>\n"
+        f"<changefreq>{p['changefreq']}</changefreq><priority>{p['priority']}</priority>{images(p['loc'])}</url>\n"
         for p in PAGES
     )
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
            f"{urls}</urlset>\n")
     with open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
@@ -2461,6 +2546,73 @@ def generate_site_images():
 # ---------------------------------------------------------------------------
 # MAIN
 # ---------------------------------------------------------------------------
+def verify_build():
+    """Check the finished site before it can go live. Any problem makes the build exit non-zero,
+    so the deploy command (git pull && python3 build.py && cp ...) stops and the live site keeps
+    the last good version."""
+    problems = []
+    required = ["index.html", "404.html", "sitemap.xml", "robots.txt", ".htaccess", "favicon.ico", "site.webmanifest",
+                "assets/css/style.css", "assets/js/main.js", "assets/search.json"]
+    for rel in required:
+        full = os.path.join(DIST, *rel.split("/"))
+        if not os.path.isfile(full) or os.path.getsize(full) == 0:
+            problems.append("missing or empty file: " + rel)
+
+    def target_exists(url):
+        path = url.split("#")[0].split("?")[0]
+        if not path:
+            return True
+        full = os.path.join(DIST, *path.strip("/").split("/")) if path.strip("/") else DIST
+        return os.path.isfile(full) or os.path.isfile(os.path.join(full, "index.html"))
+
+    pages = 0
+    for root, _dirs, files in os.walk(DIST):
+        for fn in files:
+            if not fn.endswith(".html"):
+                continue
+            full = os.path.join(root, fn)
+            rel = "/" + os.path.relpath(full, DIST).replace(os.sep, "/")
+            with open(full, encoding="utf-8") as f:
+                h = f.read()
+            if rel.startswith("/go/"):
+                continue
+            pages += 1
+            if len(re.findall(r"<h1[ >]", h)) != 1:
+                problems.append(rel + ": expected exactly one <h1>")
+            m = re.search(r"<title>(.*?)</title>", h, re.S)
+            if not m or not m.group(1).strip():
+                problems.append(rel + ": empty <title>")
+            if 'name="description" content="' not in h:
+                problems.append(rel + ": no meta description")
+            if rel != "/404.html" and '<link rel="canonical"' not in h:
+                problems.append(rel + ": no canonical link")
+            if "</html>" not in h[-20:]:
+                problems.append(rel + ": page looks truncated")
+            for blk in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
+                try:
+                    json.loads(blk)
+                except ValueError:
+                    problems.append(rel + ": invalid JSON-LD")
+            for url in set(re.findall(r'(?:href|src)="(/[^"]*)"', h)):
+                if not target_exists(url):
+                    problems.append(rel + ": broken link or asset " + url)
+            for srcset in re.findall(r'(?:srcset|imagesrcset)="([^"]+)"', h):
+                for part in srcset.split(","):
+                    url = part.strip().split(" ")[0]
+                    if url.startswith("/") and not target_exists(url):
+                        problems.append(rel + ": broken image " + url)
+    if pages != len(PAGES) + 1:
+        problems.append("page count mismatch: %d html pages for %d sitemap entries" % (pages, len(PAGES)))
+    with open(os.path.join(DIST, ".htaccess"), encoding="utf-8") as f:
+        ht = f.read()
+    if "__CSP__" in ht or "Content-Security-Policy" not in ht:
+        problems.append(".htaccess: security policy was not generated")
+    with open(os.path.join(DIST, "sitemap.xml"), encoding="utf-8") as f:
+        if f.read().count("<loc>") < len(PAGES):
+            problems.append("sitemap.xml: fewer URLs than pages")
+    return problems
+
+
 def main():
     if os.path.isdir(DIST):
         shutil.rmtree(DIST)
@@ -2522,6 +2674,13 @@ def main():
     print(f"  Core (brands/parts/locations idx, about, contact, faq, request) .. 7")
     print(f"  + 404.html, sitemap.xml, robots.txt, .htaccess")
     print("=" * 60)
+    problems = verify_build()
+    if problems:
+        print("  BUILD CHECK FAILED: %d problem(s). The site was NOT approved for deploy." % len(problems))
+        for msg in problems[:40]:
+            print("   - " + msg)
+        sys.exit(1)
+    print("  Build check passed: links, assets, headings, metadata and structured data are all valid.")
 
 
 if __name__ == "__main__":
