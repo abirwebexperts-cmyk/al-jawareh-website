@@ -151,14 +151,20 @@ WA_GENERIC = "Hello Al Jawareh Auto Spare Parts, I'd like to enquire about a spa
 
 # WhatsApp buttons point at an internal /go/ page (blocked in robots.txt) instead of
 # wa.me, so SEO crawlers never hammer wa.me (it answers them with 429 "Too Many Requests").
-# main.js opens WhatsApp directly on click; the /go/ page forwards anyone else.
+# main.js turns every one of them into the shared VIN + part form; the /go/ page forwards
+# anyone without JavaScript straight to WhatsApp.
 WA_GO = {"main": "/go/whatsapp/", "branch-1": "/go/whatsapp-branch-1/"}
+WA_SHOPS = {"main": (SITE["name"], "the main shop", SITE["phone_display"])}
+if BRANCH_1:
+    WA_SHOPS["branch-1"] = (BRANCH_1["name"], "Branch 1, Al Sajaa", BRANCH_1["phone_display"])
 
 
 def wa_attrs(number=None, message=None, go="main"):
     number = number or SITE["whatsapp"]
     message = message or WA_GENERIC
+    name, label, phone = WA_SHOPS.get(go, WA_SHOPS["main"])
     return (f'href="{WA_GO[go]}" data-wa-num="{esc(number)}" data-wa-msg="{esc(message)}" '
+            f'data-wa-name="{esc(name)}" data-wa-label="{esc(label)}" data-wa-phone="{esc(phone)}" '
             f'target="_blank" rel="nofollow noopener"')
 
 
@@ -798,33 +804,12 @@ def whatsapp_widget():
     <header class="enquiry__head">
       <div>
         <p class="enquiry__eyebrow">{icon('whatsapp','ic ic--sm')} WhatsApp enquiry</p>
-        <h2 class="enquiry__title" id="enq-title">Request a part and get a quote</h2>
+        <h2 class="enquiry__title" id="enq-title" data-enq-title>Request a part</h2>
       </div>
       <button type="button" class="enquiry__close" data-enquiry-close aria-label="Close">{icon('close','ic')}</button>
     </header>
-    <p class="enquiry__intro">Add one or more parts to your list, tell us your vehicle, and we'll open WhatsApp with everything ready to send. We confirm the exact parts and quote you.</p>
-    <form class="enquiry__form" data-enquiry-form>
-      <label class="field"><span>Your name</span><input type="text" name="name" placeholder="e.g. Ahmed" autocomplete="name"></label>
-      <div class="field-row">
-        <label class="field"><span>Vehicle make <b>*</b></span>
-          <select name="make" required>
-            <option value="" disabled selected>Select brand</option>
-            {make_opts}
-            <option value="Other">Other</option>
-          </select>
-        </label>
-        <label class="field"><span>Model</span><input type="text" name="model" placeholder="e.g. Sport / C 200"></label>
-      </div>
-      <div class="field-row">
-        <label class="field"><span>Year</span><input type="text" name="year" inputmode="numeric" placeholder="e.g. 2019"></label>
-        <label class="field"><span>VIN / chassis no.</span><input type="text" name="vin" placeholder="Helps us match exactly"></label>
-      </div>
-      {parts_builder()}
-      <label class="field"><span>Notes (optional)</span><textarea name="notes" rows="2" placeholder="Anything else that helps"></textarea></label>
-      <button type="submit" class="btn btn--wa btn--block btn--lg">{icon('whatsapp','ic ic--sm')} Send my list on WhatsApp</button>
-      <p class="enquiry__fine">No account needed. Opens WhatsApp to <b>{esc(SITE['phone_display'])}</b>.</p>
-    </form>
-    <script type="application/json" data-parts-catalog>{parts_catalog_json()}</script>
+    <p class="enquiry__intro">Send your VIN and the part you need. We reply on WhatsApp with the exact part and a clear price.</p>
+    <div class="enquiry__body">{vin_form("enq", fine=True)}</div>
   </aside>
 </div>
 """
@@ -1047,19 +1032,33 @@ def cta_banner(title, text, make=None, label="Request a part"):
 # ---------------------------------------------------------------------------
 # PAGE: HOME
 # ---------------------------------------------------------------------------
-def vin_form():
-    return f"""<form class="vinform" data-quick-form data-vin-form novalidate>
-      <label class="vinform__label" for="hero-vin">Your VIN (chassis number)</label>
-      <div class="vinplate">
-        <input id="hero-vin" class="vinplate__input" name="vin" maxlength="17" autocomplete="off" autocapitalize="characters"
-          spellcheck="false" placeholder="SALGA2AE9LA123456" aria-describedby="hero-vin-help" data-vin-input>
-        <span class="vinplate__count" data-vin-count aria-live="polite">0/17</span>
+def vin_form(fid="hero", fine=False):
+    """The single WhatsApp enquiry form: VIN (or the car) plus the part. Used in the hero, on the
+    Request a part page, and in the drawer that every WhatsApp button on the site opens."""
+    name, label, phone = WA_SHOPS["main"]
+    to = (f'<p class="vinform__to" data-wa-to>Opens WhatsApp to {esc(label)}, <b>{esc(phone)}</b>. '
+          f'No account needed.</p>') if fine else ""
+    return f"""<form class="vinform" data-quick-form data-vin-form novalidate data-wa-num="{esc(SITE['whatsapp'])}" data-wa-name="{esc(name)}">
+      <input type="hidden" name="make" value="">
+      <div class="vinform__vin" data-vin-block>
+        <label class="vinform__label" for="{fid}-vin">Your VIN (chassis number)</label>
+        <div class="vinplate">
+          <input id="{fid}-vin" class="vinplate__input" name="vin" maxlength="17" autocomplete="off" autocapitalize="characters"
+            spellcheck="false" placeholder="SALGA2AE9LA123456" aria-describedby="{fid}-vin-help" data-vin-input>
+          <span class="vinplate__count" data-vin-count aria-live="polite">0/17</span>
+        </div>
+        <p class="vinform__help" id="{fid}-vin-help" data-vin-help>17 characters, printed on your Mulkiya and at the bottom of the windscreen.</p>
       </div>
-      <p class="vinform__help" id="hero-vin-help" data-vin-help>17 characters, printed on your Mulkiya and at the bottom of the windscreen.</p>
-      <label class="vinform__label" for="hero-part">Part you need</label>
-      <input id="hero-part" class="vinform__part" name="part" required placeholder="For example: front air strut, brake pads">
+      <div class="vinform__carblock" data-car-block hidden>
+        <label class="vinform__label" for="{fid}-car">Your car</label>
+        <input id="{fid}-car" class="vinform__part" name="car" autocomplete="off" placeholder="Make, model and year, e.g. Range Rover Sport 2019">
+        <p class="vinform__help">A photo of your Mulkiya on WhatsApp also works.</p>
+      </div>
+      <p class="vinform__alt" data-vin-alt><span data-vin-alt-text>No VIN to hand?</span> <button type="button" class="linkbtn" data-vin-toggle>Enter your car instead</button></p>
+      <label class="vinform__label vinform__label--part" for="{fid}-part">Part you need</label>
+      <input id="{fid}-part" class="vinform__part" name="part" required autocomplete="off" placeholder="For example: front air strut, brake pads">
       <button type="submit" class="btn btn--wa btn--block btn--lg">{icon('whatsapp','ic ic--sm')}<span>Send on WhatsApp</span></button>
-      <p class="vinform__alt">No VIN to hand? <button type="button" class="linkbtn" data-enquiry-open>Choose your car instead</button></p>
+      {to}
     </form>"""
 
 
@@ -1768,31 +1767,6 @@ def build_about():
 
 
 # ---------------------------------------------------------------------------
-# shared enquiry form (inline version for the Request page)
-# ---------------------------------------------------------------------------
-def enquiry_form_inline():
-    make_opts = "".join(f'<option value="{esc(b["name"])}">{esc(b["name"])}</option>' for b in BRANDS)
-    return f"""<form class="enquiry__form enquiry__form--inline" data-enquiry-form>
-      <label class="field"><span>Your name</span><input type="text" name="name" placeholder="e.g. Ahmed" autocomplete="name"></label>
-      <div class="field-row">
-        <label class="field"><span>Vehicle make <b>*</b></span>
-          <select name="make" required><option value="" disabled selected>Select brand</option>{make_opts}<option value="Other">Other</option></select>
-        </label>
-        <label class="field"><span>Model</span><input type="text" name="model" placeholder="e.g. Sport / C 200"></label>
-      </div>
-      <div class="field-row">
-        <label class="field"><span>Year</span><input type="text" name="year" inputmode="numeric" placeholder="e.g. 2019"></label>
-        <label class="field"><span>VIN / chassis no.</span><input type="text" name="vin" placeholder="Helps us match exactly"></label>
-      </div>
-      {parts_builder()}
-      <label class="field"><span>Notes (optional)</span><textarea name="notes" rows="2" placeholder="Anything else that helps"></textarea></label>
-      <button type="submit" class="btn btn--wa btn--block btn--lg">{icon('whatsapp','ic ic--sm')} Send my list on WhatsApp</button>
-      <p class="enquiry__fine">No account needed. Opens WhatsApp to <b>{esc(SITE['phone_display'])}</b>.</p>
-    </form>
-    <script type="application/json" data-parts-catalog>{parts_catalog_json()}</script>"""
-
-
-# ---------------------------------------------------------------------------
 # PAGE: REQUEST A PART
 # ---------------------------------------------------------------------------
 def build_request():
@@ -1800,13 +1774,13 @@ def build_request():
     <section class="pagehead">
       <div class="container">
         <h1 class="pagehead__title">Request a part and get a quote</h1>
-        <p class="pagehead__lead">Fill in the details below and we'll open WhatsApp with your message ready to send. We confirm the exact part, tell you whether it's genuine or OEM, and quote you — no obligation.</p>
+        <p class="pagehead__lead">Send your VIN and the part you need. WhatsApp opens with your message ready, then we confirm the exact part, tell you whether it's genuine or OEM, and quote you. No obligation.</p>
       </div>
     </section>
     <section class="section">
       <div class="container split split--form">
         <div class="split__main">
-          <div class="formcard">{enquiry_form_inline()}</div>
+          <div class="formcard">{vin_form("req", fine=True)}</div>
         </div>
         <aside class="split__aside">
           <div class="panel">
